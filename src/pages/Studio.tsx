@@ -40,7 +40,7 @@ const questions = [
   },
   {
     q: 'How much experience do you have?',
-    a: 'I graduated in computer science from Nalanda Institute of Technology, and interned with Be10x and OctaNet in Bhubaneswar — both under three months, both practical rather than observational. The five projects on the home page are where most of my experience comes from: each was built, run and broken at least once.',
+    a: 'I graduated in computer science from Biju Patnaik University of Technology (Nalanda Institute of Technology, Bhubaneswar), interned as a web developer at Zidio Development, and trained in MERN full-stack development, TypeScript and SQL at Qspiders. The projects on the home page are where most of my experience comes from: each was built, run and broken at least once.',
   },
   {
     q: 'Which parts are you strongest at?',

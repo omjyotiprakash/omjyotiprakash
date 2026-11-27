@@ -152,8 +152,8 @@ export default function About() {
                 </div>
 
                 <div>
-                  <span className="text-muted-foreground">Internships</span>
-                  <p className="mt-0.5 font-medium text-foreground">Be10x · OctaNet</p>
+                  <span className="text-muted-foreground">Internship</span>
+                  <p className="mt-0.5 font-medium text-foreground">Zidio Development</p>
                 </div>
 
                 <div>

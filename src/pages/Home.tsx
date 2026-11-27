@@ -5,17 +5,18 @@ import {
   ArrowUpRight,
   BookOpenText,
   Briefcase,
+  GraduationCap,
   Calendar,
   ChevronDown,
   Compass,
   Cpu,
   FolderGit2,
-  LayoutGrid,
-  List,
   UserRound,
   Wrench,
 } from 'lucide-react'
 import { Meta } from '@/components/Meta'
+import { CodeBanner } from '@/components/CodeBanner'
+import { GithubActivity } from '@/components/GithubActivity'
 import { SocialGlyph, ScribbleArrow, VerifiedBadge } from '@/components/SocialIcons'
 import { profile, simpleIcon } from '@/data/profile'
 import { experience, projects, site } from '@/data/site'
@@ -48,7 +49,11 @@ export default function Home() {
         <TechStack />
         <ProjectsSection />
         <ExperienceSection />
-        <GithubActivity />
+        <EducationSection />
+        <GithubActivity
+          user={profile.githubUsername}
+          title={<SectionTitle icon={<SocialGlyph icon="github" />}>Github Activity</SectionTitle>}
+        />
         <WritingSection />
         <Tools />
         {profile.linkGroups.map((g) => (
@@ -117,16 +122,10 @@ function Hero() {
     <section className="mx-auto w-full max-w-3xl">
       <div className="relative">
         <div className="relative z-0 mx-auto my-5 h-42 w-full overflow-hidden rounded-2xl shadow-xl sm:h-72 md:h-80">
-          {banner.ok ? (
-            <img src={profile.banner} alt="" onError={banner.onError} className="absolute inset-0 size-full object-cover" />
+          {profile.banner && banner.ok ? (
+            <img src={profile.banner} alt="" onError={banner.onError} style={{ objectPosition: profile.bannerPosition }} className="absolute inset-0 size-full object-cover" />
           ) : (
-            <div className="absolute inset-0 bg-neutral-950">
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(99,102,241,0.35),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(249,115,22,0.3),transparent_55%)]" />
-              <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.06)_1px,transparent_1px)] bg-[size:32px_32px]" />
-              <p className="absolute right-6 bottom-4 font-serif text-4xl text-white/15 italic sm:text-7xl">
-                {profile.displayName}
-              </p>
-            </div>
+            <CodeBanner name={profile.displayName} />
           )}
         </div>
 
@@ -256,25 +255,30 @@ const stackSlug: Record<string, { slug: string; invertInDark?: boolean }> = {
   JWT: { slug: 'jsonwebtokens', invertInDark: true },
   'Tailwind CSS': { slug: 'tailwindcss' },
   TypeScript: { slug: 'typescript' },
+  'Next.js': { slug: 'nextdotjs', invertInDark: true },
+  'Socket.IO': { slug: 'socketdotio', invertInDark: true },
+  PostgreSQL: { slug: 'postgresql' },
+  Prisma: { slug: 'prisma', invertInDark: true },
 }
 
 function statusOf(p: Project) {
   const s = p.status.toLowerCase()
-  if (s.includes('deployed') || s.includes('active')) return { label: 'Live', tone: 'green' as const }
   if (s.includes('concept')) return { label: 'Concept', tone: 'amber' as const }
+  if (/\b(deployed|live)\b/.test(s) || /\bactive\b/.test(s)) return { label: 'Live', tone: 'green' as const }
   return { label: 'Built', tone: 'green' as const }
 }
 
 function ProjectCover({ p }: { p: Project }) {
-  const src = `/images/projects/${p.slug}.webp`
-  const { ok, onError } = useImage()
-  if (ok)
+  // Looks for /images/projects/<slug>.webp, then .png, then .jpg.
+  const exts = ['webp', 'png', 'jpg']
+  const [i, setI] = useState(0)
+  if (i < exts.length)
     return (
       <img
-        src={src}
+        src={`/images/projects/${p.slug}.${exts[i]}`}
         alt={`${p.title} project preview`}
-        onError={onError}
-        className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+        onError={() => setI((n) => n + 1)}
+        className="absolute inset-0 size-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
       />
     )
   return (
@@ -308,109 +312,159 @@ function StackPill({ name }: { name: string }) {
   )
 }
 
-function ProjectCard({ p, list }: { p: Project; list: boolean }) {
+
+function StatusBadge2({ p }: { p: Project }) {
   const st = statusOf(p)
   return (
-    <article className={cn('group w-full', list ? 'grid gap-5 sm:grid-cols-[280px_1fr]' : 'max-w-[420px]')}>
-      <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900">
-        <ProjectCover p={p} />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-70" />
-        <div className="absolute right-3 bottom-3 flex gap-2">
-          {p.liveUrl && (
-            <a
-              href={p.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`View ${p.title} live`}
-              className="flex size-10 items-center justify-center rounded-full bg-white text-black transition-transform hover:scale-105"
-            >
-              <ArrowUpRight className="size-5" />
-            </a>
-          )}
-          {p.githubUrl && (
-            <a
-              href={p.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`View ${p.title} GitHub repository`}
-              className="flex size-10 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur-md transition-colors hover:bg-black"
-            >
-              <SocialGlyph icon="github" />
-            </a>
-          )}
+    <div
+      className={cn(
+        'flex items-center gap-2 rounded-md border px-2 py-0.5',
+        st.tone === 'green' ? 'border-green-500 bg-green-300/20' : 'border-amber-500 bg-amber-300/20',
+      )}
+    >
+      <span className={cn('size-2 rounded-full', st.tone === 'green' ? 'bg-green-500' : 'bg-amber-500')} />
+      <p className="text-sm">{st.label}</p>
+    </div>
+  )
+}
+
+function CoverLinks({ p }: { p: Project }) {
+  return (
+    <div className="absolute right-3 bottom-3 flex gap-2">
+      {p.liveUrl && (
+        <a
+          href={p.liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`View ${p.title} live`}
+          className="flex size-10 items-center justify-center rounded-full bg-white text-black transition-transform hover:scale-105"
+        >
+          <ArrowUpRight className="size-5" />
+        </a>
+      )}
+      {p.githubUrl && (
+        <a
+          href={p.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`View ${p.title} GitHub repository`}
+          className="flex size-10 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur-md transition-colors hover:bg-black"
+        >
+          <SocialGlyph icon="github" />
+        </a>
+      )}
+    </div>
+  )
+}
+
+function Cover({ p, index, className }: { p: Project; index: number; className?: string }) {
+  return (
+    <div
+      className={cn(
+        'relative overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900',
+        className,
+      )}
+    >
+      <ProjectCover p={p} />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-70" />
+      <span className="absolute top-3 left-3 rounded-full border border-white/20 bg-black/60 px-2.5 py-0.5 font-mono text-[11px] text-white backdrop-blur-md">
+        {String(index).padStart(2, '0')}
+      </span>
+      <CoverLinks p={p} />
+    </div>
+  )
+}
+
+function ReadMore({ p }: { p: Project }) {
+  return (
+    <Link
+      to={`/projects/${p.slug}`}
+      className="group/link inline-flex items-center gap-1 text-sm font-medium text-neutral-500 transition-colors hover:text-foreground"
+    >
+      <span className="relative">
+        Case study
+        <span className="absolute bottom-0 left-0 h-px w-full origin-right scale-x-0 bg-current transition-transform duration-200 group-hover/link:origin-left group-hover/link:scale-x-100" />
+      </span>
+      <ArrowRight className="size-4 transition-transform group-hover/link:translate-x-0.5" />
+    </Link>
+  )
+}
+
+/* Big card: screenshot on the left, details on the right (stacked on mobile). */
+function FeaturedProject({ p }: { p: Project }) {
+  return (
+    <article className="group grid gap-6 rounded-3xl border border-neutral-200 bg-neutral-50 p-3 md:grid-cols-[1.35fr_1fr] md:items-center md:p-4 dark:border-neutral-800 dark:bg-neutral-900/50">
+      <Cover p={p} index={1} className="aspect-[16/10]" />
+      <div className="px-2 pb-3 md:px-0 md:pr-3 md:pb-0">
+        <div className="flex items-center gap-3">
+          <span className="font-mono text-[11px] tracking-widest text-neutral-500 uppercase">Featured · {p.year}</span>
+          <StatusBadge2 p={p} />
         </div>
-      </div>
-      <div>
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h3 className={cn('font-serif text-2xl font-medium tracking-tight italic sm:text-3xl', list ? 'mt-1' : 'mt-7')}>
-              {p.title}
-            </h3>
-            <p className="mt-1 text-xs font-medium tracking-wide text-neutral-500">{p.tagline}</p>
-          </div>
-          <Link
-            to={`/projects/${p.slug}`}
-            aria-label={`Read more about ${p.title}`}
-            className={cn('shrink-0 text-neutral-500 transition-colors hover:text-foreground', list ? 'mt-2' : 'mt-8')}
-          >
-            <ArrowRight className="size-5 -rotate-45 transition-transform group-hover:rotate-0" />
-          </Link>
-        </div>
-        <p className="mt-3 line-clamp-2 max-w-sm text-sm leading-6 text-neutral-500">{p.summary}</p>
-        <div className="flex items-center justify-between">
-          <div className="group/stack mt-5 flex items-center pl-2">
+        <h3 className="mt-3 font-serif text-3xl font-medium tracking-tight italic sm:text-4xl">{p.title}</h3>
+        <p className="mt-1 text-xs font-medium tracking-wide text-neutral-500">{p.tagline}</p>
+        <p className="mt-3 line-clamp-3 text-sm leading-6 text-neutral-500">{p.summary}</p>
+        <div className="mt-5 flex items-center justify-between gap-3">
+          <div className="group/stack flex items-center pl-2">
             {p.stack.slice(0, 4).map((s) => (
               <StackPill key={s} name={s} />
             ))}
           </div>
-          <div
-            className={cn(
-              'mt-5 flex items-center gap-2 rounded-md border px-2 py-0.5',
-              st.tone === 'green' ? 'border-green-500 bg-green-300/20' : 'border-amber-500 bg-amber-300/20',
-            )}
-          >
-            <span className={cn('size-2 rounded-full', st.tone === 'green' ? 'bg-green-500' : 'bg-amber-500')} />
-            <p className="text-sm">{st.label}</p>
-          </div>
+          <ReadMore p={p} />
         </div>
       </div>
     </article>
   )
 }
 
+function ProjectCard({ p, index }: { p: Project; index: number }) {
+  return (
+    <article className="group w-full">
+      <Cover p={p} index={index} className="aspect-[16/10]" />
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h3 className="mt-6 font-serif text-2xl font-medium tracking-tight italic sm:text-3xl">{p.title}</h3>
+          <p className="mt-1 text-xs font-medium tracking-wide text-neutral-500">{p.tagline}</p>
+        </div>
+        <div className="mt-7 shrink-0">
+          <StatusBadge2 p={p} />
+        </div>
+      </div>
+      <p className="mt-3 line-clamp-2 text-sm leading-6 text-neutral-500">{p.summary}</p>
+      <div className="mt-5 flex items-center justify-between gap-3">
+        <div className="group/stack flex items-center pl-2">
+          {p.stack.slice(0, 4).map((s) => (
+            <StackPill key={s} name={s} />
+          ))}
+        </div>
+        <ReadMore p={p} />
+      </div>
+    </article>
+  )
+}
+
+/* Order on the home page: first one is the big featured card. */
+const projectOrder = ['quicknote', 'amdox-erp', 'bookmymeals']
+
 function ProjectsSection() {
-  const [list, setList] = useState(false)
-  const shown = [...projects].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 4)
+  const shown = projectOrder
+    .map((slug) => projects.find((p) => p.slug === slug))
+    .filter((p): p is Project => Boolean(p))
+  const [first, ...rest] = shown
+  if (!first) return null
   return (
     <section className="mx-auto w-full max-w-3xl">
-      <div className="flex items-center justify-between">
+      <div className="flex items-end justify-between">
         <SectionTitle icon={<FolderGit2 />} className="mt-2">
           Projects
         </SectionTitle>
-        <div className="mt-2 flex items-center gap-5 rounded-lg text-neutral-400">
-          <button
-            type="button"
-            aria-label="List view"
-            aria-pressed={list}
-            onClick={() => setList(true)}
-            className={cn('transition-colors hover:text-foreground', list && 'text-foreground')}
-          >
-            <List className="size-5" />
-          </button>
-          <button
-            type="button"
-            aria-label="Grid view"
-            aria-pressed={!list}
-            onClick={() => setList(false)}
-            className={cn('transition-colors hover:text-foreground', !list && 'text-foreground')}
-          >
-            <LayoutGrid className="size-5" />
-          </button>
-        </div>
+        <p className="text-sm text-neutral-500">Things I&apos;ve built end-to-end</p>
       </div>
-      <div className={cn('mt-5 grid gap-5', list ? 'grid-cols-1 gap-10' : 'grid-cols-1 md:grid-cols-2')}>
-        {shown.map((p) => (
-          <ProjectCard key={p.slug} p={p} list={list} />
+      <div className="mt-6">
+        <FeaturedProject p={first} />
+      </div>
+      <div className="mt-10 grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-6">
+        {rest.map((p, i) => (
+          <ProjectCard key={p.slug} p={p} index={i + 2} />
         ))}
       </div>
       <div className="mt-7 flex justify-center">
@@ -425,12 +479,35 @@ function ProjectsSection() {
 /* ─────────────────────────── Experience ─────────────────────────── */
 
 function ExperienceSection() {
-  const [open, setOpen] = useState<string | null>(null)
-  const items = [...experience].sort((a, b) => (a.type === 'education' ? 1 : 0) - (b.type === 'education' ? 1 : 0))
   return (
-    <section className="mx-auto w-full max-w-3xl">
-      <SectionTitle icon={<Briefcase />} className="-ml-1.5">
-        Experience
+    <Timeline
+      title="Experience"
+      icon={<Briefcase />}
+      items={experience.filter((e) => e.type === 'internship' || e.type === 'project')}
+    />
+  )
+}
+
+function EducationSection() {
+  return (
+    <Timeline
+      title="Education"
+      icon={<GraduationCap />}
+      items={experience.filter((e) => e.type === 'education' || e.type === 'course')}
+    />
+  )
+}
+
+const chip =
+  'rounded-md border border-neutral-300 bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400'
+
+function Timeline({ title, icon, items }: { title: string; icon: ReactNode; items: typeof experience }) {
+  const [open, setOpen] = useState<string | null>(null)
+  if (!items.length) return null
+  return (
+    <section className="mx-auto mt-6 w-full max-w-3xl">
+      <SectionTitle icon={icon} className="-ml-1.5">
+        {title}
       </SectionTitle>
       <div className="relative mt-8">
         <div className="absolute -top-5 bottom-0 left-1.25 w-px bg-neutral-200 dark:bg-neutral-800" />
@@ -438,179 +515,88 @@ function ExperienceSection() {
           {items.map((e) => {
             const id = e.role + e.organization
             const isOpen = open === id
+            // Only collapse details when there are responsibilities to reveal.
+            const expandable = e.responsibilities.length > 0
             return (
               <article key={id} className="group relative py-2">
                 <span className="absolute top-3.5 left-0 z-10 size-2.75 rounded-full bg-neutral-500 ring-4 ring-background transition-colors group-hover:bg-foreground" />
                 <div className="pl-8">
                   <div className="flex flex-col justify-between gap-2 sm:flex-row">
-                    <div>
+                    <div className="flex items-start gap-3">
+                      {e.logo && (
+                        <img
+                          src={e.logo}
+                          alt={`${e.organization} logo`}
+                          loading="lazy"
+                          onError={(ev) => ((ev.currentTarget as HTMLImageElement).style.display = 'none')}
+                          className="size-11 shrink-0 rounded-[3px] bg-white object-contain p-0.5 shadow-sm ring-1 ring-neutral-200 dark:ring-neutral-700"
+                        />
+                      )}
+                      <div>
                       <div className="flex items-center gap-2">
                         <h3 className="font-sans text-base font-bold tracking-normal text-neutral-800 dark:text-neutral-200">
                           {e.role}
                         </h3>
-                        <button
-                          type="button"
-                          aria-expanded={isOpen}
-                          aria-label={`Toggle ${e.role} details`}
-                          onClick={() => setOpen(isOpen ? null : id)}
-                          className="rounded-md p-1 text-neutral-400 transition hover:bg-neutral-800 hover:text-white"
-                        >
-                          <ChevronDown className={cn('size-4 transition-transform', isOpen && 'rotate-180')} />
-                        </button>
+                        {expandable && (
+                          <button
+                            type="button"
+                            aria-expanded={isOpen}
+                            aria-label={`Toggle ${e.role} details`}
+                            onClick={() => setOpen(isOpen ? null : id)}
+                            className="rounded-md p-1 text-neutral-400 transition hover:bg-neutral-800 hover:text-white"
+                          >
+                            <ChevronDown className={cn('size-4 transition-transform', isOpen && 'rotate-180')} />
+                          </button>
+                        )}
                       </div>
                       <p className="mt-1 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-                        {e.organization} · {e.location}
+                        {[e.organization, e.location].filter(Boolean).join(' · ')}
                       </p>
                     </div>
-                    <p className="text-sm text-neutral-500 sm:text-right">{e.period}</p>
+                    </div>
+                    {e.period && <p className="shrink-0 text-sm text-neutral-500 sm:text-right">{e.period}</p>}
                   </div>
-                  <p className="mt-3 text-sm leading-6 text-neutral-500 dark:text-neutral-400">{e.summary}</p>
-                  <div
-                    className={cn(
-                      'grid transition-[grid-template-rows,opacity] duration-300',
-                      isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
-                    )}
-                  >
-                    <div className="overflow-hidden">
-                      <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-                        {e.responsibilities.map((r) => (
-                          <li key={r}>{r}</li>
-                        ))}
-                      </ul>
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {e.technologies.map((t) => (
-                          <span
-                            key={t}
-                            className="rounded-md border border-neutral-300 bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400"
-                          >
-                            {t}
-                          </span>
-                        ))}
+                  {e.summary && (
+                    <p className="mt-3 text-sm leading-6 text-neutral-500 dark:text-neutral-400">{e.summary}</p>
+                  )}
+                  {!expandable && e.technologies.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {e.technologies.map((t) => (
+                        <span key={t} className={chip}>
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {expandable && (
+                    <div
+                      className={cn(
+                        'grid transition-[grid-template-rows,opacity] duration-300',
+                        isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+                      )}
+                    >
+                      <div className="overflow-hidden">
+                        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
+                          {e.responsibilities.map((r) => (
+                            <li key={r}>{r}</li>
+                          ))}
+                        </ul>
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {e.technologies.map((t) => (
+                            <span key={t} className={chip}>
+                              {t}
+                            </span>
+                          ))}
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               </article>
             )
           })}
         </div>
       </div>
-    </section>
-  )
-}
-
-/* ─────────────────────────── GitHub activity ─────────────────────────── */
-
-type Day = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 }
-
-const levelClass = [
-  'bg-neutral-200 dark:bg-neutral-800',
-  'bg-emerald-200 dark:bg-emerald-900',
-  'bg-emerald-400 dark:bg-emerald-700',
-  'bg-emerald-500 dark:bg-emerald-500',
-  'bg-emerald-700 dark:bg-emerald-300',
-]
-
-function GithubActivity() {
-  const user = profile.githubUsername
-  const [days, setDays] = useState<Day[] | null>(null)
-  const [total, setTotal] = useState<number | null>(null)
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    let alive = true
-    fetch(`https://github-contributions-api.jogruber.de/v4/${user}?y=last`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((d: { total: Record<string, number>; contributions: Day[] }) => {
-        if (!alive) return
-        setDays(d.contributions)
-        setTotal(d.total.lastYear ?? d.contributions.reduce((s, c) => s + c.count, 0))
-      })
-      .catch(() => alive && setFailed(true))
-    return () => {
-      alive = false
-    }
-  }, [user])
-
-  // Pad the front so columns are Sun→Sat weeks.
-  const weeks: (Day | null)[][] = []
-  if (days?.length) {
-    const pad = new Date(days[0].date).getDay()
-    const cells: (Day | null)[] = [...Array(pad).fill(null), ...days]
-    for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7))
-  }
-
-  return (
-    <section className="mx-auto w-full max-w-3xl space-y-6">
-      <div className="mt-5 mb-1 flex items-end justify-between md:items-center">
-        <SectionTitle icon={<SocialGlyph icon="github" />}>Github Activity</SectionTitle>
-        <a
-          href={`https://github.com/${user}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group relative inline-flex items-center gap-1 text-[12px] font-medium md:text-lg"
-        >
-          <span className="relative">
-            View Profile
-            <span className="absolute bottom-0 left-0 h-0.5 w-full origin-right scale-x-0 bg-current transition-all duration-200 ease-out group-hover:origin-left group-hover:scale-x-100" />
-          </span>
-          <ArrowUpRight className="size-4" />
-        </a>
-      </div>
-      <div className="flex flex-col justify-between md:flex-row">
-        <p className="mb-1">
-          <b>{user}</b>&apos;s proof of progress
-        </p>
-        <div className="text-right">
-          <span className="text-sm text-neutral-500 dark:text-neutral-400">
-            {failed
-              ? 'Activity unavailable right now'
-              : total === null
-                ? 'Loading coding activity...'
-                : `${total.toLocaleString()} contributions in the last year`}
-          </span>
-        </div>
-      </div>
-
-      {!days && !failed && (
-        <div className="flex items-center justify-center py-16">
-          <div className="text-center">
-            <div className="mx-auto mb-4 size-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-            <p className="text-sm text-muted-foreground">Fetching the latest data from GitHub</p>
-          </div>
-        </div>
-      )}
-
-      {days && (
-        <div>
-          <div className="overflow-x-auto pb-2">
-            <div className="flex w-max gap-[3px]">
-              {weeks.map((w, wi) => (
-                <div key={wi} className="flex flex-col gap-[3px]">
-                  {w.map((d, di) =>
-                    d ? (
-                      <span
-                        key={d.date}
-                        title={`${d.count} contribution${d.count === 1 ? '' : 's'} on ${d.date}`}
-                        className={cn('size-[11px] rounded-[2px]', levelClass[d.level])}
-                      />
-                    ) : (
-                      <span key={`p${di}`} className="size-[11px]" />
-                    ),
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="mt-2 flex items-center justify-end gap-1.5 text-xs text-neutral-500">
-            Less
-            {levelClass.map((c, i) => (
-              <span key={i} className={cn('size-[11px] rounded-[2px]', c)} />
-            ))}
-            More
-          </div>
-        </div>
-      )}
     </section>
   )
 }

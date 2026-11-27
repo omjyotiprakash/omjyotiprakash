@@ -81,7 +81,7 @@ This repository houses the personal engineering website and technical headquarte
    - Derek Sivers-inspired snapshot of current builds, active learning tracks, and literature list.
 
 9. **Experience (`/experience`)**:
-   - Verified timeline of B.Tech CSE degree at Nalanda Institute of Technology and practical internships at Be10x and OctaNet.
+   - Verified timeline of B.Tech CSE degree at Nalanda Institute of Technology and a web developer internship at Zidio Development.
 
 10. **Uses (`/uses`)**:
     - Hardware workstation, VS Code setup, terminal workflow, database tools, and cloud platforms.

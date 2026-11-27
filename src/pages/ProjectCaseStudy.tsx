@@ -68,6 +68,8 @@ export default function ProjectCaseStudy() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
+  if (projectMeta && !study) return <ProjectSummary p={projectMeta} />
+
   if (!study || !projectMeta) {
     return (
       <div className="mx-auto max-w-content px-gutter py-24 text-center">
@@ -310,6 +312,7 @@ export default function ProjectCaseStudy() {
                     <span className="text-[0.6875rem] text-muted-foreground">{coll.purpose}</span>
                   </div>
 
+                  {coll.fields.length > 0 && (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead className="border-b border-border/80 bg-secondary/20 font-mono text-[0.6875rem] text-muted-foreground">
@@ -330,8 +333,9 @@ export default function ProjectCaseStudy() {
                       </tbody>
                     </table>
                   </div>
+                  )}
 
-                  {coll.indexes && (
+                  {coll.indexes && coll.indexes.length > 0 && (
                     <div className="border-t border-border bg-secondary/10 px-4 py-2.5 font-mono text-[0.6875rem] text-muted-foreground">
                       <span className="text-foreground font-semibold">Active Compound Indexes: </span>
                       {coll.indexes.join(' · ')}
@@ -637,6 +641,114 @@ export default function ProjectCaseStudy() {
             </div>
           </aside>
         </div>
+      </main>
+    </>
+  )
+}
+
+/* Lighter page for projects that don't have a full case study written yet. */
+function ProjectSummary({ p }: { p: (typeof projects)[number] }) {
+  const exts = ['webp', 'png', 'jpg']
+  const [i, setI] = useState(0)
+  return (
+    <>
+      <Meta title={`${p.title} — Om Jyoti Prakash`} description={p.summary} />
+      <main className="mx-auto w-full max-w-3xl px-4 py-12 md:px-6 md:py-16 lg:px-0">
+        <Link
+          to="/projects"
+          className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="size-4" />
+          All projects
+        </Link>
+
+        <p className="mt-8 font-mono text-xs tracking-widest text-muted-foreground uppercase">
+          {p.category} · {p.year}
+        </p>
+        <h1 className="mt-2 font-serif text-5xl italic sm:text-6xl">{p.title}</h1>
+        <p className="mt-3 text-lg text-muted-foreground">{p.tagline}</p>
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          {p.liveUrl && (
+            <a
+              href={p.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
+            >
+              <ExternalLink className="size-4" />
+              Visit live site
+            </a>
+          )}
+          {p.githubUrl && (
+            <a
+              href={p.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2 text-sm font-medium transition-colors hover:bg-muted"
+            >
+              <GithubIcon className="size-4" />
+              Source code
+            </a>
+          )}
+        </div>
+
+        {i < exts.length && (
+          <div className="mt-10 overflow-hidden rounded-2xl border border-border shadow-xl">
+            <img
+              src={`/images/projects/${p.slug}.${exts[i]}`}
+              alt={`${p.title} screenshot`}
+              onError={() => setI((n) => n + 1)}
+              className="w-full"
+            />
+          </div>
+        )}
+
+        <section className="mt-12 space-y-10">
+          <p className="text-lg leading-8">{p.summary}</p>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div className="rounded-2xl border border-border bg-muted/40 p-6">
+              <h2 className="flex items-center gap-2 font-serif text-2xl italic">
+                <AlertTriangle className="size-5 text-muted-foreground" /> The problem
+              </h2>
+              <p className="mt-3 text-sm leading-6 text-muted-foreground">{p.problem}</p>
+            </div>
+            <div className="rounded-2xl border border-border bg-muted/40 p-6">
+              <h2 className="flex items-center gap-2 font-serif text-2xl italic">
+                <Lightbulb className="size-5 text-muted-foreground" /> The solution
+              </h2>
+              <p className="mt-3 text-sm leading-6 text-muted-foreground">{p.solution}</p>
+            </div>
+          </div>
+
+          <div>
+            <h2 className="flex items-center gap-2 font-serif text-3xl italic">
+              <CheckCircle2 className="size-6 text-muted-foreground" /> What it does
+            </h2>
+            <ul className="mt-4 space-y-3">
+              {p.highlights.map((h) => (
+                <li key={h} className="flex gap-3 text-sm leading-6">
+                  <ChevronRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                  {h}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h2 className="flex items-center gap-2 font-serif text-3xl italic">
+              <Layers className="size-6 text-muted-foreground" /> Architecture
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">{p.architectureSummary}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {p.stack.map((s) => (
+                <span key={s} className="rounded-full border border-border bg-muted px-3 py-1 text-xs">
+                  {s}
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
       </main>
     </>
   )

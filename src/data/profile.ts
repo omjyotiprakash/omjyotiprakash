@@ -4,7 +4,10 @@
 export const profile = {
   /* Drop your own files into /public/images with these names.
      Until they exist, a neutral banner and your initials are shown. */
-  banner: '/images/banner.webp',
+  /* Hero banner: NASA/JWST "Cosmic Cliffs" (public domain). Leave '' for the animated code-editor banner. */
+  banner: '/images/banner.jpg',
+  /* Which part of the banner stays visible when it is cropped (CSS object-position). */
+  bannerPosition: 'center 35%',
   avatar: '/images/avatar.jpg',
   initials: 'OJP',
 
@@ -36,9 +39,6 @@ export const profile = {
     { name: 'MongoDB', slug: 'mongodb' },
     { name: 'Tailwind CSS', slug: 'tailwindcss' },
     { name: 'MySQL', slug: 'mysql' },
-    { name: 'Java', slug: 'openjdk', invertInDark: true },
-    { name: 'Python', slug: 'python' },
-    { name: 'C++', slug: 'cplusplus' },
     { name: 'Git', slug: 'git' },
     { name: 'Vite', slug: 'vite' },
   ],

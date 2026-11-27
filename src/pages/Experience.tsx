@@ -13,7 +13,7 @@ export default function Experience() {
     <>
       <Meta
         title="Experience & Education — Om Jyoti Prakash"
-        description="Educational qualifications at Nalanda Institute of Technology, practical internships at Be10x and OctaNet, and verified engineering competencies of Om Jyoti Prakash."
+        description="Educational qualifications at Nalanda Institute of Technology, a web developer internship at Zidio Development, MERN full-stack training at Qspiders, and verified engineering competencies of Om Jyoti Prakash."
       />
 
       <main className="mx-auto max-w-content px-gutter py-12 md:py-20">
@@ -40,13 +40,13 @@ export default function Experience() {
               {/* Type badge */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4 text-xs text-muted-foreground">
                 <div className="flex items-center gap-2">
-                  {item.type === 'education' ? (
+                  {item.type === 'education' || item.type === 'course' ? (
                     <GraduationCap className="size-4 text-primary" />
                   ) : (
                     <Briefcase className="size-4 text-primary" />
                   )}
                   <span className="font-mono uppercase tracking-wider font-semibold text-primary">
-                    {item.type === 'education' ? 'Academic Education' : 'Practical Internship'}
+                    {item.type === 'education' ? 'Academic Education' : item.type === 'course' ? 'Professional Course' : 'Practical Internship'}
                   </span>
                 </div>
                 <div className="flex items-center gap-1 font-mono text-[0.6875rem]">

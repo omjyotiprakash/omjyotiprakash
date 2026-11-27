@@ -44,7 +44,7 @@ export default function Projects() {
     <>
       <Meta
         title="Projects & Case Studies — Om Jyoti Prakash"
-        description="Explore engineering case studies by Om Jyoti Prakash: QuickNote (MERN notes & social platform), Food Delivery multi-app system, Cinequirk media catalog, EDUQUIRK, and SmartPark simulator."
+        description="Explore engineering case studies by Om Jyoti Prakash: QuickNote (MERN notes & social platform), BookMyMeals (tiffin subscription marketplace), and AMDox ERP (finance, HR and supply chain)."
       />
 
       <main className="mx-auto max-w-content px-gutter py-12 md:py-20">

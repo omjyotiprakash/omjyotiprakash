@@ -104,7 +104,9 @@ export interface ExperienceItem {
   role: string
   organization: string
   location: string
-  type: 'education' | 'internship' | 'project'
+  type: 'education' | 'course' | 'internship' | 'project'
+  /** Optional logo path, e.g. /images/logos/bput.png */
+  logo?: string
   summary: string
   responsibilities: string[]
   technologies: string[]
