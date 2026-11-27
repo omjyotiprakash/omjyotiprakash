@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
 import Home from '@/pages/Home'
-import { SiteHeader } from '@/components/SiteHeader'
+import { Dock } from '@/components/Dock'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SmoothScroll } from '@/components/SmoothScroll'
 import { Toaster } from '@/components/ui/sonner'
@@ -44,7 +44,7 @@ export default function App() {
       </a>
 
       <SmoothScroll />
-      <SiteHeader />
+      <Dock />
 
       <div id="main-content" className="flex-1">
         <Suspense fallback={<RouteFallback />}>
