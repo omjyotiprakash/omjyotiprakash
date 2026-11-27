@@ -5,7 +5,7 @@ export const profile = {
   /* Drop your own files into /public/images with these names.
      Until they exist, a neutral banner and your initials are shown. */
   banner: '/images/banner.webp',
-  avatar: '/images/avatar.webp',
+  avatar: '/images/avatar.jpg',
   initials: 'OJP',
 
   displayName: 'Om Jyoti Prakash',
